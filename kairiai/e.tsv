@@ -1,0 +1,4 @@
+id	status	confidence	event	year	act_no	surname_orig	surname_lt	text	model	group	eais_url	image_full	clip_url
+kairiai:152_0013_R#4	ai	0.80	birth	1914	61	Энкевичюс		Энкевичюс В. 61	opus		https://eais.archyvai.lt/repo-ext/view/267629719	https://eais.archyvai.lt/iiif/2/102%2F274151%2F333467%2F267629719%2F275710906%2FPREVIEW_COPY%2F1%2FLVIA_669_12_152_00013.jp2/full/max/0/default.jpg	
+kairiai:171_0085_L#2	ai	0.80	death	1918	37	Ereminaite		37 Ereminaite Ona	opus		https://eais.archyvai.lt/repo-ext/view/267630297	https://eais.archyvai.lt/iiif/2/102%2F274151%2F333467%2F267630297%2F275762339%2FPREVIEW_COPY%2F1%2FLVIA_669_12_171_00085.jp2/full/max/0/default.jpg	
+kairiai:187_0068_R#7	ai	0.80	death	1922	2	Eidukaityte		6 Eidukaityte Marijona 2	opus		https://eais.archyvai.lt/repo-ext/view/267630402	https://eais.archyvai.lt/iiif/2/102%2F274151%2F333467%2F267630402%2F275780559%2FPREVIEW_COPY%2F1%2FLVIA_669_12_187_00068.jp2/full/max/0/default.jpg	

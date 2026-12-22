@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://proteviai.github.io/joniskio-dekanatas-duomenys/schema/rodykle-v1.json",
+ "title": "Joniškio dekanato metrikų rodyklės puslapis v1",
+ "description": "Vienas rodyklės puslapis (parapija, raidė): šaltiniai ir eilutės su skaitymu, būsena, vaizdo nuorodomis.",
+ "type": "object",
+ "required": ["schema", "generated", "page", "sources", "rows"],
+ "properties": {
+  "schema": {"type": "string", "description": "Šios schemos URL."},
+  "generated": {
+   "type": "object", "description": "Leidimo data ir įrankio versija.",
+   "required": ["at", "tool"],
+   "properties": {"at": {"type": "string"}, "tool": {"type": "string"}}
+  },
+  "page": {
+   "type": "object", "description": "Puslapio aprašas.",
+   "required": ["parish", "deanery", "kind", "key", "url", "tsv", "license"],
+   "properties": {
+    "parish": {"type": "string", "description": "Parapija."},
+    "deanery": {"type": "string", "description": "Dekanatas."},
+    "kind": {"enum": ["letter", "year"], "description": "Puslapio rūšis: raidė ar metai."},
+    "key": {"type": "string", "description": "Raidė (didžioji) arba metai."},
+    "url": {"type": "string", "description": "Kanoninis puslapio URL."},
+    "tsv": {"type": "string", "description": "Lentelės failas šalia."},
+    "license": {"type": "string", "description": "Licencija."},
+    "how_to_cite": {"type": "string", "description": "Kaip cituoti."}
+   }
+  },
+  "sources": {
+   "type": "object", "description": "Archyvo bylos; raktas eais:<inv_id>.",
+   "additionalProperties": {"$ref": "#/$defs/source"}
+  },
+  "rows": {"type": "array", "description": "Rodyklės eilutės.", "items": {"$ref": "#/$defs/row"}}
+ },
+ "$defs": {
+  "source": {
+   "type": "object", "description": "Archyvo byla.",
+   "required": ["archive"],
+   "properties": {
+    "archive": {"type": "string", "description": "Archyvas."},
+    "fond": {"type": "string", "description": "Fondas."},
+    "inventory": {"type": "string", "description": "Apyrašas."},
+    "file": {"type": "string", "description": "Byla."},
+    "title": {"type": "string", "description": "Bylos pavadinimas ir metai."},
+    "eais_url": {"type": "string", "description": "EAIS nuoroda."},
+    "iiif_manifest": {"type": "string", "description": "IIIF manifestas."}
+   }
+  },
+  "by": {
+   "type": "object", "description": "Kas skaitė: modelis, žmogus ar AI pokalbyje.",
+   "required": ["type"],
+   "properties": {
+    "type": {"enum": ["model", "human", "ai_chat"], "description": "Skaitytojo tipas."},
+    "model": {"type": "string", "description": "Modelis."},
+    "prompt": {"type": "string", "description": "Užklausos versija."},
+    "at": {"type": "string", "description": "Kada."}
+   },
+   "additionalProperties": false
+  },
+  "reading": {
+   "type": "object", "description": "Skaitymas (originalo rašyba).",
+   "required": ["text", "by"],
+   "properties": {
+    "text": {"type": "string", "description": "Eilutės tekstas."},
+    "surname": {
+     "type": "object", "description": "Pavardė: originalas ir lietuviška forma.",
+     "properties": {"orig": {"type": "string"}, "lt": {"type": "string"}}
+    },
+    "given": {"type": "string", "description": "Vardas (ir tėvavardis)."},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1, "description": "Patikimumas 0..1."},
+    "confidence_label": {"type": "string", "description": "Žodinė patikimumo žymė."},
+    "by": {"$ref": "#/$defs/by"}
+   }
+  },
+  "row": {
+   "type": "object", "description": "Viena rodyklės eilutė.",
+   "required": ["id", "status"],
+   "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9ąčęėįšųūž-]+:\\d+_\\d{4}_[LRV]#\\d+$", "description": "Stabilus eilutės ID."},
+    "source": {"description": "Bylos raktas arba (JSONL) įdėtas bylos objektas."},
+    "status": {"enum": ["confirmed", "ai", "uncertain", "rejected", "unidentified"], "description": "Būsena: patvirtinta, AI, abejotina, atmesta, nepažinta."},
+    "event": {"enum": ["birth", "marriage", "death"], "description": "Įvykis."},
+    "year": {"type": "integer", "description": "Metai."},
+    "act_no": {"type": "string", "description": "Akto numeris."},
+    "struck": {"type": "boolean", "description": "Išbraukta."},
+    "parish": {"type": "string", "description": "Parapija (tik JSONL)."},
+    "letter": {"type": "string", "description": "Raidė (tik JSONL)."},
+    "image": {
+     "type": "object", "description": "Skeno vaizdas (IIIF).",
+     "properties": {
+      "canvas": {"type": "string"},
+      "page_side": {"enum": ["L", "R", "V"]},
+      "size": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+      "thumb": {"type": "string"},
+      "full": {"type": "string"}
+     }
+    },
+    "regions": {
+     "type": "object", "description": "Sritys originalo px.",
+     "properties": {
+      "clip": {
+       "type": "object", "description": "Eilutės iškarpa.",
+       "required": ["xywh", "url"],
+       "properties": {
+        "xywh": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "x, y, plotis, aukštis."},
+        "url": {"type": "string"}
+       }
+      }
+     }
+    },
+    "reading": {"$ref": "#/$defs/reading"},
+    "alternatives": {"type": "array", "items": {"$ref": "#/$defs/reading"}, "description": "Kiti skaitymai."},
+    "review": {
+     "type": "object", "description": "Žmogaus peržiūra.",
+     "required": ["status"],
+     "properties": {
+      "status": {"enum": ["confirmed", "ai", "uncertain", "rejected", "unidentified"]},
+      "group": {"type": "string", "description": "Krepšelis (lietuviška pavardė)."},
+      "at": {"type": "string"}
+     },
+     "additionalProperties": false
+    }
+   }
+  }
+ }
+}
